@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytical Greek Graphs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: a technical reference for one's own research folder
+   IDEA a scientific plate: the Excel chart sheets redrawn live, then the archive behind them
+   PICTURE the family of tau curves for one Greek vs X, as in the saved ChartSheets, recomputed in the browser
+   COLOUR white / night #0f1217, ink, carmine and prussian; tau curves keep the workbook's rainbow
+   TYPE Literata display + Inter text
+   LAYOUT title and folder facts across the top, live chart full width beneath with controls above and legend at right; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--mute:light-dark(#5b6170,#9aa1b0);--rule:light-dark(#e3e5ea,#262b35);--panel:light-dark(#f6f7f9,#161a22);--car:light-dark(#c1121f,#ff5a66);--pru:light-dark(#0b4f8a,#6fb0ee);
+--t0:light-dark(#c00000,#ff4d4d);--t1:light-dark(#ff2020,#ff7a6b);--t2:light-dark(#f0a000,#ffc000);--t3:light-dark(#d4b800,#fff04d);--t4:light-dark(#7cbf3a,#a6e070);--t5:light-dark(#00a050,#2fd47e);--t6:light-dark(#00a6e0,#4fd0ff);--t7:light-dark(#0070c0,#3d9cff);--t8:light-dark(#002060,#8fa8e8);--t9:light-dark(#7030a0,#c48af0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Literata,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:10px}
+p{margin:0 0 10px;max-width:70ch}
+.mute{color:var(--mute)}
+.path{font:13px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;color:var(--mute);margin-top:12px}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.facts div{background:var(--bg);padding:10px 12px}
+.facts b{display:block;font:600 26px/1.1 Literata,Georgia,serif;color:var(--pru)}
+.facts span{font-size:13px;color:var(--mute)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-block:1px solid var(--rule);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px}
+nav.scroll a:hover{background:var(--panel)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.seg button:hover{border-color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--pru);border-color:var(--pru);color:#fff}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--car);outline-offset:2px}
+.sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:8px 20px;margin-bottom:14px}
+.sl label{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:14px;align-items:center}
+.sl output{justify-self:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--car);height:28px}
+.plate{display:grid;grid-template-columns:minmax(0,1fr) 13em;gap:16px;border:1px solid var(--rule);padding:12px}
+.fig{position:relative;min-height:440px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.leg{font-size:14px;font-variant-numeric:tabular-nums}
+.leg h3{font:600 15px Inter,sans-serif;margin:4px 0 8px}
+.leg ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.leg li{display:grid;grid-template-columns:18px auto 1fr;gap:6px;align-items:center}
+.leg i{display:block;height:3px;border-radius:2px}
+.leg em{font-style:normal;text-align:right;white-space:nowrap}
+.leg .x{margin-top:10px;color:var(--mute);font-size:13px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.panel{background:var(--panel)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.gal button{all:unset;cursor:pointer;display:block;border:1px solid var(--rule);background:var(--bg)}
+.gal button:hover{border-color:var(--pru)}
+.gal button:focus-visible{outline:2px solid var(--car)}
+.gal img{display:block;width:100%;aspect-ratio:1377/900;object-fit:cover;background:#fff}
+.gal span{display:block;padding:7px 10px;font-size:14px}
+.gal small{color:var(--mute)}
+.views{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.views img{aspect-ratio:16/10;object-fit:contain}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.py{max-height:560px;overflow:auto;border:1px solid var(--rule)}
+.py img{display:block;width:100%}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+code{font:13px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.tl{position:relative;height:84px;margin:8px 0 18px;border-bottom:2px solid var(--ink)}
+.tl .d{position:absolute;bottom:-7px;width:12px;height:12px;border-radius:50%;background:var(--car);transform:translateX(-50%);border:2px solid var(--bg)}
+.tl .y{position:absolute;bottom:-28px;font-size:13px;color:var(--mute);transform:translateX(-50%)}
+.tl .k{position:absolute;bottom:14px;width:1px;background:var(--rule)}
+dialog{border:0;padding:0;max-width:min(1400px,96vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.78)}
+dialog img{display:block;max-width:100%;max-height:80vh;margin:0 auto;background:#fff}
+.dbar{display:flex;gap:8px;align-items:center;padding:8px 10px;flex-wrap:wrap}
+.dbar span{flex:1;font-size:14px}
+.dbar button{font:500 14px Inter,sans-serif;min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:820px){.head,.two{grid-template-columns:minmax(0,1fr)}.plate{grid-template-columns:minmax(0,1fr)}.leg ol{grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr))}}
+@media(max-width:600px){.fig{min-height:340px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div>
+    <h1>Black–Scholes price and Greeks, graphed against the underlying across time to expiry</h1>
+    <p class="mute" style="margin-top:14px">A closed-form (analytical, continuous-time) chart book for European options: an Excel workbook, its saved chart sheets, and a later Python rebuild. Model X = SDE(1,1): lognormal underlying with drift μ, discounted at r.</p>
+  </div>
+  <div class="facts">
+    <div><b>11</b><span>quantities per option</span></div>
+    <div><b>44</b><span>saved chart images</span></div>
+    <div><b>13</b><span>workbook versions</span></div>
+    <div><b>2015–26</b><span>years of revisions</span></div>
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#explorer">Live chart</a><a href="#sheets">Chart sheets 2020</a><a href="#views">Workbook views</a><a href="#python">Python rebuild</a><a href="#greeks">Definitions</a><a href="#files">Versions</a>
+</nav>
+
+<section class="band" id="explorer"><div class="wrap">
+  <h2 id="ttl">p.Vanna vs X</h2>
+  <p class="mute">Recomputed here from the closed form, with the same settings as the 2020 chart sheets. One curve for each τ from 5 years down to ½ year. Hover or drag over the chart to read the values.</p>
+  <div class="ctl">
+    <div class="seg" id="gk" role="group" aria-label="Quantity"></div>
+  </div>
+  <div class="ctl">
+    <div class="seg" id="pc" role="group" aria-label="Put or call"><button data-v="p">Put</button><button data-v="c">Call</button></div>
+    <div class="seg" id="py" role="group" aria-label="Payoff"><button data-v="a">Analog</button><button data-v="d">Digital</button></div>
+    <div class="seg"><button id="rst">Reset to sheet inputs</button></div>
+  </div>
+  <div class="sl">
+    <label for="iK">Strike K <output id="oK"></output><input id="iK" type="range" min="10" max="150" step="1"></label>
+    <label for="ir">Risk-free r <output id="or"></output><input id="ir" type="range" min="0" max="0.15" step="0.005"></label>
+    <label for="imu">Drift μ <output id="omu"></output><input id="imu" type="range" min="-0.1" max="0.2" step="0.005"></label>
+    <label for="is">Volatility σ <output id="os"></output><input id="is" type="range" min="0.05" max="0.8" step="0.01"></label>
+  </div>
+  <div class="plate">
+    <div class="fig"><svg id="ch" role="img" aria-label="Greek against underlying price for ten times to expiry"></svg></div>
+    <div class="leg"><h3 id="lgt">Value at X</h3><ol id="lg"></ol><div class="x" id="lx"></div></div>
+  </div>
+  <p class="note">Greeks are taken by central finite differences of the closed-form price. Vega, Volga and Vanna are per 1.00 of σ. Theta is −∂V/∂τ per year. Rho = ppr + ppmu, the sensitivity when r and μ move together (μ = r in martingale pricing). Digital means cash-or-nothing, paying 1.</p>
+</div></section>
+
+<section class="band panel" id="sheets"><div class="wrap">
+  <h2>Saved chart sheets, 23 April 2020</h2>
+  <p class="mute">All 22 full-size chart sheets exported from the workbook: Euro, analog payoff, r = 0.05, K = 50, μ = 0.05, σ = 0.25, τ varied.</p>
+  <div class="ctl"><div class="seg" id="gpc" role="group" aria-label="Put or call sheets"><button data-v="p">Put (p.)</button><button data-v="c">Call (c.)</button></div></div>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<section class="band" id="views"><div class="wrap">
+  <h2>Workbook views</h2>
+  <p class="mute">Screenshots of the workbook's sheets taken on 23 April 2020: the inputs and outputs table, the one-page overview, and the over-time sheets.</p>
+  <div class="gal views" id="vw"></div>
+</div></section>
+
+<section class="band panel" id="python"><div class="wrap two">
+  <div>
+    <h2>Python rebuild, November 2024</h2>
+    <p>The same quantities in a web app: each one plotted against the underlying price and against volatility, with the strike and current point marked.</p>
+    <p class="mute">Inputs: European call, analog, τ = 1, r = 0.05, K = 100, X = 100, μ = 0.05, σ = 0.20. Outputs: price 10.99, Delta 0.655, Gamma 0.0184, Vega 36.8, Theta −6.96, Rho 54.6 (= ppmu 65.5 + ppr −11.0).</p>
+  </div>
+  <div class="py"><img src="img/py.png" alt="Python app output: price and Greeks against underlying price and against volatility" loading="lazy"></div>
+</div></section>
+
+<section class="band" id="greeks"><div class="wrap">
+  <h2>What each chart measures</h2>
+  <table class="stack"><thead><tr><th>Name</th><th>Derivative</th><th>Order</th><th>Reads as</th></tr></thead><tbody id="gt"></tbody></table>
+</div></section>
+
+<section class="band panel" id="files"><div class="wrap">
+  <h2>Versions</h2>
+  <p class="mute">Each dot is one saved version of the workbook, from the first 2015 build to the May 2026 VBA build.</p>
+  <div class="tl" id="tl"></div>
+  <table class="stack" style="margin-top:34px;max-width:720px"><thead><tr><th>Version</th><th>Date</th></tr></thead><tbody id="at"></tbody></table>
+</div></section>
+
+<footer class="band"><div class="wrap">Snapshot of 6 December 2026. The images are the workbook's own exports. The live chart is recomputed in the page.</div></footer>
+
+<dialog id="dlg" aria-label="Chart viewer">
+  <img id="dimg" alt="">
+  <div class="dbar"><button id="dprev" aria-label="Previous">‹</button><span id="dcap"></span><button id="dnext" aria-label="Next">›</button><button id="dx">Close</button></div>
+</dialog>
+
+<script>
+{
+const G=[
+ ['Price','V','0','Option value'],
+ ['Delta','∂V/∂X','1st','Change in value per 1 of underlying'],
+ ['Gamma','∂²V/∂X²','2nd','Change in Delta per 1 of underlying'],
+ ['Speed','∂³V/∂X³','3rd','Change in Gamma per 1 of underlying'],
+ ['Vega','∂V/∂σ','1st','Change in value per 1.00 of volatility'],
+ ['Volga','∂²V/∂σ²','2nd','Change in Vega per 1.00 of volatility'],
+ ['Vanna','∂²V/∂X∂σ','2nd','Change in Delta per 1.00 of volatility (or Vega per 1 of X)'],
+ ['Theta','−∂V/∂τ','1st','Change in value per year passing'],
+ ['ppmu','∂V/∂μ','1st','Sensitivity to the underlying drift μ alone'],
+ ['ppr','∂V/∂r','1st','Sensitivity to the discount rate r alone; equals −τV'],
+ ['Rho','∂V/∂r with μ = r','1st','ppr + ppmu: rate move under martingale pricing']];
+const TAUS=[5,4.5,4,3.5,3,2.5,2,1.5,1,0.5];
+const DEF={g:'Vanna',t:'p',y:'a',K:50,r:0.05,mu:0.05,s:0.25};
+let st=Object.assign({},DEF);
+try{const v=JSON.parse(localStorage.getItem('fdacg')||'null');if(v&&G.some(g=>g[0]===v.g))st=Object.assign(st,v)}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function Nx(x){const z=Math.abs(x);let c;if(z>37)c=0;else{const e=Math.exp(-z*z/2);if(z<7.07106781186547){let b=3.52624965998911e-02*z+0.700383064443688;b=b*z+6.37396220353165;b=b*z+33.912866078383;b=b*z+112.079291497871;b=b*z+221.213596169931;b=b*z+220.206867912376;c=e*b;b=8.83883476483184e-02*z+1.75566716318264;b=b*z+16.064177579207;b=b*z+86.7807322029461;b=b*z+296.564248779674;b=b*z+637.333633378831;b=b*z+793.826512519948;b=b*z+440.413735824752;c=c/b}else{let b=z+0.65;b=z+4/b;b=z+3/b;b=z+2/b;b=z+1/b;c=e/b/2.506628274631}}return x>0?1-c:c}
+function V(X,K,T,r,mu,s,t,y){
+ if(X<=0)X=1e-9;const sq=s*Math.sqrt(T),d1=(Math.log(X/K)+(mu+s*s/2)*T)/sq,d2=d1-sq,df=Math.exp(-r*T),F=X*Math.exp(mu*T);
+ if(y==='d')return t==='c'?df*Nx(d2):df*Nx(-d2);
+ return t==='c'?df*(F*Nx(d1)-K*Nx(d2)):df*(K*Nx(-d2)-F*Nx(-d1))}
+function greek(g,X,T,p){
+ const {K,r,mu,s,t,y}=p,f=(x,ss,tt,rr,mm)=>V(x,K,tt,rr,mm,ss,t,y),h=Math.max(K*0.004,1e-3),hs=0.002,ht=0.002,hr=0.0005;
+ switch(g){
+ case'Price':return f(X,s,T,r,mu);
+ case'Delta':return(f(X+h,s,T,r,mu)-f(X-h,s,T,r,mu))/(2*h);
+ case'Gamma':return(f(X+h,s,T,r,mu)-2*f(X,s,T,r,mu)+f(X-h,s,T,r,mu))/(h*h);
+ case'Speed':{const H=h*2;return(f(X+2*H,s,T,r,mu)-2*f(X+H,s,T,r,mu)+2*f(X-H,s,T,r,mu)-f(X-2*H,s,T,r,mu))/(2*H**3)}
+ case'Vega':return(f(X,s+hs,T,r,mu)-f(X,s-hs,T,r,mu))/(2*hs);
+ case'Volga':return(f(X,s+hs,T,r,mu)-2*f(X,s,T,r,mu)+f(X,s-hs,T,r,mu))/(hs*hs);
+ case'Vanna':return(f(X+h,s+hs,T,r,mu)-f(X+h,s-hs,T,r,mu)-f(X-h,s+hs,T,r,mu)+f(X-h,s-hs,T,r,mu))/(4*h*hs);
+ case'Theta':return-(f(X,s,T+ht,r,mu)-f(X,s,T-ht,r,mu))/(2*ht);
+ case'ppr':return(f(X,s,T,r+hr,mu)-f(X,s,T,r-hr,mu))/(2*hr);
+ case'ppmu':return(f(X,s,T,r,mu+hr)-f(X,s,T,r,mu-hr))/(2*hr);
+ case'Rho':return(f(X,s,T,r+hr,mu+hr)-f(X,s,T,r-hr,mu-hr))/(2*hr)}}
+function ticks(a,b,n){const sp=(b-a)/n,m=Math.pow(10,Math.floor(Math.log10(sp))),e=sp/m,st=(e<1.5?1:e<3?2:e<7?5:10)*m,o=[];for(let v=Math.ceil(a/st)*st;v<=b+1e-12;v+=st)o.push(+v.toFixed(10));return o}
+const fmt=v=>{const a=Math.abs(v);return a===0?'0':a>=100?v.toFixed(1):a>=1?v.toFixed(3):a>=0.001?v.toFixed(4):v.toExponential(2)};
+let data=null,hi=50;
+function compute(){const n=100,xs=[];for(let i=1;i<=n;i++)xs.push(st.K*2*i/n);data={xs,ys:TAUS.map(T=>xs.map(x=>greek(st.g,x,T,st)))};hi=Math.min(Math.max(1,Math.round(n/2)-1),n-1)}
+const s=$('ch');
+function draw(){
+ if(!data)return;const W=s.clientWidth,H=s.clientHeight,m={l:W<520?44:58,r:12,t:14,b:38},iw=W-m.l-m.r,ih=H-m.t-m.b;
+ let lo=Infinity,up=-Infinity;for(const y of data.ys)for(const v of y){if(isFinite(v)){lo=Math.min(lo,v);up=Math.max(up,v)}}
+ if(lo>0)lo=0;if(up<0)up=0;if(up-lo<1e-12){up+=1;lo-=1}const pd=(up-lo)*0.06;lo-=pd;up+=pd;
+ const xs=data.xs,x0=xs[0],x1=xs[xs.length-1],X=v=>m.l+(v-x0)/(x1-x0)*iw,Y=v=>m.t+(up-v)/(up-lo)*ih;
+ let o='';const yt=ticks(lo,up,W<520?4:6),xt=ticks(x0,x1,W<520?4:8);
+ for(const v of yt)o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" style="fill:${v<0?'var(--car)':'var(--mute)'}">${fmt(v)}</text>`;
+ o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)"/>`;
+ for(const v of xt)o+=`<text x="${X(v)}" y="${H-m.b+18}" text-anchor="middle">${v}</text>`;
+ o+=`<line x1="${X(st.K)}" x2="${X(st.K)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".55"/><text x="${X(st.K)+6}" y="${m.t+14}">K = ${st.K}</text>`;
+ o+=`<text x="${m.l+iw}" y="${H-4}" text-anchor="end">Underlying X</text>`;
+ data.ys.forEach((y,k)=>{o+=`<polyline fill="none" stroke="var(--t${k})" stroke-width="${k===8?2.6:2}" stroke-linejoin="round" points="${y.map((v,i)=>X(xs[i]).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`});
+ const hx=X(xs[hi]);o+=`<line x1="${hx}" x2="${hx}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--car)"/>`;
+ data.ys.forEach((y,k)=>{o+=`<circle cx="${hx}" cy="${Y(y[hi])}" r="3.5" fill="var(--t${k})" stroke="var(--bg)" stroke-width="1.5"/>`});
+ o+=`<rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" id="hit"/>`;
+ s.innerHTML=o;s._m={m,iw,x0,x1};legend()}
+function legend(){
+ const lab=T=>T===Math.floor(T)?String(T):(Math.floor(T)||'')+'½';
+ $('lg').innerHTML=TAUS.map((T,k)=>`<li><i style="background:var(--t${k})"></i><span>τ = ${lab(T)}</span><em>${fmt(data.ys[k][hi])}</em></li>`).join('');
+ $('lx').textContent=`X = ${(+data.xs[hi].toFixed(2))}, ${st.y==='a'?'analog':'digital'} ${st.t==='p'?'put':'call'}`;
+ $('lgt').textContent=`${st.g} at X`}
+function pick(e){const b=s.getBoundingClientRect(),q=s._m;if(!q)return;const x=q.x0+(e.clientX-b.left-q.m.l)/q.iw*(q.x1-q.x0);let i=Math.round(x/(st.K*2)*100)-1;i=Math.max(0,Math.min(99,i));if(i!==hi){hi=i;draw()}}
+s.addEventListener('pointermove',pick);s.addEventListener('pointerdown',pick);
+const ro=new ResizeObserver(draw);ro.observe(s);
+function seg(id,key,vals){const el=$(id);if(vals)el.innerHTML=vals.map(v=>`<button data-v="${esc(v)}">${esc(v)}</button>`).join('');el.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===st[key]);b.onclick=()=>{st[key]=b.dataset.v;sync()}})}
+const sl=[['iK','oK','K',v=>v],['ir','or','r',v=>v.toFixed(3)],['imu','omu','mu',v=>v.toFixed(3)],['is','os','s',v=>v.toFixed(2)]];
+sl.forEach(([i,o,k])=>{$(i).oninput=e=>{st[k]=+e.target.value;sync()}});
+function sync(){
+ seg('gk','g',G.map(g=>g[0]));seg('pc','t');seg('py','y');
+ sl.forEach(([i,o,k,f])=>{$(i).value=st[k];$(o).textContent=f(st[k])});
+ $('ttl').textContent=`${st.t}.${st.g} vs X${st.y==='d'?' (digital)':''}`;
+ try{localStorage.setItem('fdacg',JSON.stringify(st))}catch(e){}
+ const keep=hi;compute();hi=Math.min(keep,99);draw()}
+$('rst').onclick=()=>{st=Object.assign({},DEF);sync()};
+compute();sync();
+
+// chart sheet gallery
+const ORD=['Price','Delta','Gamma','Speed','Vega','Volga','Vanna','Theta','ppmu','ppr','Rho'];
+let gp='p',list=[],cur=0;
+function gal(){$('gal').innerHTML=ORD.map((n,i)=>`<button data-i="${i}"><img src="img/g/${gp}-${n}.jpg" alt="${gp}.${n} vs X chart sheet" loading="lazy"><span>${gp}.${n} <small>vs X, τ ½ to 5</small></span></button>`).join('');
+ $('gpc').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===gp));
+ list=ORD.map(n=>({src:`img/g/${gp}-${n}.jpg`,cap:`${gp}.${n} vs X — ChartSheet, 23 Apr 2020`}));
+ $('gal').querySelectorAll('button').forEach(b=>b.onclick=()=>openD(list,+b.dataset.i))}
+$('gpc').querySelectorAll('button').forEach(b=>b.onclick=()=>{gp=b.dataset.v;gal()});
+const VW=[['00_Cover_p_Vanna','Cover: p.Vanna vs X'],['01_Functions','Inputs and outputs: XL_Fin_Deriv_BS_Price_Risk and implied volatility'],['02_PriceRisk_Graphs','One-page overview: price, 1st, 2nd and 3rd order'],['03_PriceRisk_Graphs_overTime_01_V_vs_X','Over time: V vs X'],['03_PriceRisk_Graphs_overTime_02_ppX_V_vs_X','Over time: ∂/∂X of V'],['03_PriceRisk_Graphs_overTime_03_ppSigma_V_vs_X','Over time: ∂/∂σ of V'],['03_PriceRisk_Graphs_overTime_04_ppX_ppSigma_V_vs_X','Over time: ∂²/∂X∂σ of V'],['03_PriceRisk_Graphs_overTime_05_ppt_V_vs_X','Over time: ∂/∂t of V'],['03_PriceRisk_Graphs_overTime_06_ppr_ppmu_V_vs_X','Over time: ∂/∂r and ∂/∂μ of V']];
+const vl=VW.map(([f,c])=>({src:`img/${f}.jpg`,cap:c}));
+$('vw').innerHTML=vl.map((v,i)=>`<button data-i="${i}"><img src="${v.src}" alt="${esc(v.cap)}" loading="lazy"><span>${esc(v.cap)}</span></button>`).join('');
+$('vw').querySelectorAll('button').forEach(b=>b.onclick=()=>openD(vl,+b.dataset.i));
+const dlg=$('dlg');let dl=[];
+function show(){$('dimg').src=dl[cur].src;$('dimg').alt=dl[cur].cap;$('dcap').textContent=`${dl[cur].cap}  (${cur+1} of ${dl.length})`}
+function openD(l,i){dl=l;cur=i;show();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+$('dprev').onclick=()=>{cur=(cur-1+dl.length)%dl.length;show()};
+$('dnext').onclick=()=>{cur=(cur+1)%dl.length;show()};
+$('dx').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')$('dprev').click();if(e.key==='ArrowRight')$('dnext').click()});
+gal();
+
+// definitions
+$('gt').innerHTML=G.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td><td>${g[2]}</td><td>${g[3]}</td></tr>`).join('');
+
+// files and versions
+const A=[['Derivative Pricing Analytical Graphs, first build','2015-08-27'],['Delta vs sigma build','2016-03-04'],['Merged build','2016-03-16'],['Revised build','2016-03-17'],['Renamed Fin_Deriv_Analytical_Cont_Graphs','2018-09-10'],['Variant build','2018-09-10'],['Revision','2019-06-10'],['Revision','2019-06-10'],['Revision','2019-08-13'],['Revision','2019-09-07'],['Chart sheet export (this page)','2020-04-23'],['VBA build, latest','2026-05-02']];
+$('at').innerHTML=A.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r[1]}</td></tr>`).join('');
+const ALL=A.map(r=>r[1]).concat(['2026-05-02']),t0=Date.UTC(2015,0,1),t1=Date.UTC(2027,0,1),pc=d=>{const[a,b,c]=d.split('-').map(Number);return(Date.UTC(a,b-1,c)-t0)/(t1-t0)*100};
+let tl='';for(let y=2015;y<=2025;y+=2)tl+=`<span class="y" style="left:${pc(y+'-01-01')}%">${y}</span><span class="k" style="left:${pc(y+'-01-01')}%;height:60px"></span>`;
+const cnt={};ALL.forEach(d=>{cnt[d]=(cnt[d]||0)+1;tl+=`<span class="d" style="left:${pc(d)}%;bottom:${-7+(cnt[d]-1)*14}px" title="${d}"></span>`});
+$('tl').innerHTML=tl;
+}
+</script>
+</body>
+</html>
