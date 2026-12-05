@@ -294,6 +294,8 @@ $('pym').onclick=()=>{const o=$('pyb').classList.toggle('open');$('pym').setAttr
 if(EMB){
  const post=()=>{try{parent.postMessage({type:'fdacg-height',h:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*')}catch(e){}};
  const ro2=new ResizeObserver(post);ro2.observe(document.body);addEventListener('load',post);post();
+ let n=0;const iv=setInterval(()=>{post();if(++n>=40)clearInterval(iv)},500);
+ addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.type==='fdacg-get')post()});
  document.querySelectorAll('nav.scroll a').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(!t)return;e.preventDefault();try{parent.postMessage({type:'fdacg-scroll',y:Math.round(t.getBoundingClientRect().top+scrollY)},'*')}catch(x){}}));
 }
 }
