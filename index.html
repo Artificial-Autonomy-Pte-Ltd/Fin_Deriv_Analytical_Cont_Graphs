@@ -69,7 +69,10 @@ svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:v
 .views{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .views img{aspect-ratio:16/10;object-fit:contain}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
-.py{max-height:560px;overflow:auto;border:1px solid var(--rule)}
+.py{position:relative;max-height:560px;overflow:hidden;border:1px solid var(--rule)}
+.py.open{max-height:none}
+.py:not(.open)::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,var(--bg))}
+.more{font:500 14px Inter,sans-serif;min-height:44px;padding:0 14px;margin-top:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
 .py img{display:block;width:100%}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
@@ -152,7 +155,7 @@ footer{font-size:13px;color:var(--mute)}
     <p>The same quantities in a web app: each one plotted against the underlying price and against volatility, with the strike and current point marked.</p>
     <p class="mute">Inputs: European call, analog, τ = 1, r = 0.05, K = 100, X = 100, μ = 0.05, σ = 0.20. Outputs: price 10.99, Delta 0.655, Gamma 0.0184, Vega 36.8, Theta −6.96, Rho 54.6 (= ppmu 65.5 + ppr −11.0).</p>
   </div>
-  <div class="py"><img src="img/py.png" alt="Python app output: price and Greeks against underlying price and against volatility" loading="lazy"></div>
+  <div><div class="py" id="pyb"><img src="img/py.png" alt="Python app output: price and Greeks against underlying price and against volatility" loading="lazy"></div><button class="more" id="pym" aria-expanded="false">Show the whole image</button></div>
 </div></section>
 
 <section class="band" id="greeks"><div class="wrap">
@@ -193,6 +196,7 @@ const DEF={g:'Vanna',t:'p',y:'a',K:50,r:0.05,mu:0.05,s:0.25};
 let st=Object.assign({},DEF);
 try{const v=JSON.parse(localStorage.getItem('fdacg')||'null');if(v&&G.some(g=>g[0]===v.g))st=Object.assign(st,v)}catch(e){}
 const $=id=>document.getElementById(id);
+const EMB=(()=>{try{return window.parent!==window}catch(e){return true}})();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function Nx(x){const z=Math.abs(x);let c;if(z>37)c=0;else{const e=Math.exp(-z*z/2);if(z<7.07106781186547){let b=3.52624965998911e-02*z+0.700383064443688;b=b*z+6.37396220353165;b=b*z+33.912866078383;b=b*z+112.079291497871;b=b*z+221.213596169931;b=b*z+220.206867912376;c=e*b;b=8.83883476483184e-02*z+1.75566716318264;b=b*z+16.064177579207;b=b*z+86.7807322029461;b=b*z+296.564248779674;b=b*z+637.333633378831;b=b*z+793.826512519948;b=b*z+440.413735824752;c=c/b}else{let b=z+0.65;b=z+4/b;b=z+3/b;b=z+2/b;b=z+1/b;c=e/b/2.506628274631}}return x>0?1-c:c}
 function V(X,K,T,r,mu,s,t,y){
@@ -260,15 +264,15 @@ let gp='p',list=[],cur=0;
 function gal(){$('gal').innerHTML=ORD.map((n,i)=>`<button data-i="${i}"><img src="img/g/${gp}-${n}.jpg" alt="${gp}.${n} vs X chart sheet" loading="lazy"><span>${gp}.${n} <small>vs X, τ ½ to 5</small></span></button>`).join('');
  $('gpc').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===gp));
  list=ORD.map(n=>({src:`img/g/${gp}-${n}.jpg`,cap:`${gp}.${n} vs X — ChartSheet, 23 Apr 2020`}));
- $('gal').querySelectorAll('button').forEach(b=>b.onclick=()=>openD(list,+b.dataset.i))}
+ $('gal').querySelectorAll('button').forEach(b=>b.onclick=()=>openD(list,+b.dataset.i,b))}
 $('gpc').querySelectorAll('button').forEach(b=>b.onclick=()=>{gp=b.dataset.v;gal()});
 const VW=[['00_Cover_p_Vanna','Cover: p.Vanna vs X'],['01_Functions','Inputs and outputs: XL_Fin_Deriv_BS_Price_Risk and implied volatility'],['02_PriceRisk_Graphs','One-page overview: price, 1st, 2nd and 3rd order'],['03_PriceRisk_Graphs_overTime_01_V_vs_X','Over time: V vs X'],['03_PriceRisk_Graphs_overTime_02_ppX_V_vs_X','Over time: ∂/∂X of V'],['03_PriceRisk_Graphs_overTime_03_ppSigma_V_vs_X','Over time: ∂/∂σ of V'],['03_PriceRisk_Graphs_overTime_04_ppX_ppSigma_V_vs_X','Over time: ∂²/∂X∂σ of V'],['03_PriceRisk_Graphs_overTime_05_ppt_V_vs_X','Over time: ∂/∂t of V'],['03_PriceRisk_Graphs_overTime_06_ppr_ppmu_V_vs_X','Over time: ∂/∂r and ∂/∂μ of V']];
 const vl=VW.map(([f,c])=>({src:`img/${f}.jpg`,cap:c}));
 $('vw').innerHTML=vl.map((v,i)=>`<button data-i="${i}"><img src="${v.src}" alt="${esc(v.cap)}" loading="lazy"><span>${esc(v.cap)}</span></button>`).join('');
-$('vw').querySelectorAll('button').forEach(b=>b.onclick=()=>openD(vl,+b.dataset.i));
+$('vw').querySelectorAll('button').forEach(b=>b.onclick=()=>openD(vl,+b.dataset.i,b));
 const dlg=$('dlg');let dl=[];
 function show(){$('dimg').src=dl[cur].src;$('dimg').alt=dl[cur].cap;$('dcap').textContent=`${dl[cur].cap}  (${cur+1} of ${dl.length})`}
-function openD(l,i){dl=l;cur=i;show();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+function openD(l,i,el){dl=l;cur=i;show();if(EMB&&el){dlg.style.position='absolute';dlg.style.margin='0 auto';dlg.style.top=Math.max(8,el.getBoundingClientRect().top+scrollY-40)+'px'}try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
 $('dprev').onclick=()=>{cur=(cur-1+dl.length)%dl.length;show()};
 $('dnext').onclick=()=>{cur=(cur+1)%dl.length;show()};
 $('dx').onclick=()=>dlg.close();
@@ -286,6 +290,12 @@ const ALL=A.map(r=>r[1]).concat(['2026-05-02']),t0=Date.UTC(2015,0,1),t1=Date.UT
 let tl='';for(let y=2015;y<=2025;y+=2)tl+=`<span class="y" style="left:${pc(y+'-01-01')}%">${y}</span><span class="k" style="left:${pc(y+'-01-01')}%;height:60px"></span>`;
 const cnt={};ALL.forEach(d=>{cnt[d]=(cnt[d]||0)+1;tl+=`<span class="d" style="left:${pc(d)}%;bottom:${-7+(cnt[d]-1)*14}px" title="${d}"></span>`});
 $('tl').innerHTML=tl;
+$('pym').onclick=()=>{const o=$('pyb').classList.toggle('open');$('pym').setAttribute('aria-expanded',o);$('pym').textContent=o?'Show less':'Show the whole image'};
+if(EMB){
+ const post=()=>{try{parent.postMessage({type:'fdacg-height',h:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*')}catch(e){}};
+ const ro2=new ResizeObserver(post);ro2.observe(document.body);addEventListener('load',post);post();
+ document.querySelectorAll('nav.scroll a').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(!t)return;e.preventDefault();try{parent.postMessage({type:'fdacg-scroll',y:Math.round(t.getBoundingClientRect().top+scrollY)},'*')}catch(x){}}));
+}
 }
 </script>
 </body>
